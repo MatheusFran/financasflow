@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id         String      @id @default(cuid())
+  email      String      @unique
+  password   String
+  name       String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  transacoes Transacao[]
+  carteiras  Carteira[]
+}
+
+model Carteira {
+  id         String      @id @default(cuid())
+  nome       String
+  tipo       String
+  saldo      Float       @default(0)
+  icone      String?
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime    @default(now())
+  transacoes Transacao[]
+}
+
+model Transacao {
+  id            String   @id @default(cuid())
+  descricao     String
+  valor         Float
+  tipo          String
+  categoria     String
+  subcategoria  String?
+  data          DateTime
+  recorrencia   String   @default("unico")
+  observacoes   String?
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  carteiraId    String
+  carteira      Carteira @relation(fields: [carteiraId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
